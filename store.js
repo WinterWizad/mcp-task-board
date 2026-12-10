@@ -46,7 +46,11 @@ export function listNotes({ author, category } = {}) {
       (n) => n.author.toLowerCase() === String(author).trim().toLowerCase()
     );
   if (category) out = out.filter((n) => n.category === category);
-  return out.sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt));
+  // newest first; equal timestamps fall back to insertion order (later wins)
+  return out
+    .map((n, i) => ({ n, i }))
+    .sort((x, y) => new Date(y.n.createdAt) - new Date(x.n.createdAt) || y.i - x.i)
+    .map((x) => x.n);
 }
 
 export const UPLOAD_DIR = path.join(DATA_DIR, "uploads");
