@@ -3,7 +3,8 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
-const DATA_FILE = path.join(__dirname, "data", "tasks.json");
+const DATA_DIR = process.env.DATA_DIR || path.join(__dirname, "data");
+const DATA_FILE = path.join(DATA_DIR, "tasks.json");
 
 export const CATEGORIES = ["general", "cute-insult", "work"];
 export const BACKGROUND_COUNT = 10;
@@ -44,12 +45,11 @@ export function listNotes({ author, category } = {}) {
     out = out.filter(
       (n) => n.author.toLowerCase() === String(author).trim().toLowerCase()
     );
-  if (category && CATEGORIES.includes(category))
-    out = out.filter((n) => n.category === category);
+  if (category) out = out.filter((n) => n.category === category);
   return out.sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt));
 }
 
-export const UPLOAD_DIR = path.join(__dirname, "data", "uploads");
+export const UPLOAD_DIR = path.join(DATA_DIR, "uploads");
 
 export function addNote({ author, text, category, bg, image }) {
   const img = String(image || "").trim();
